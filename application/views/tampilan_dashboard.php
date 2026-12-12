@@ -15,41 +15,47 @@
 
 		<ul class="navbar-nav" aria-label="Menu">
 			<!-- Divider -->
-			<li class="sidebar-divider-item" aria-hidden="true"><hr class="sidebar-divider my-0"></li>
+			<li class="sidebar-divider-item" aria-hidden="true">
+				<hr class="sidebar-divider my-0">
+			</li>
 
 			<li class="sidebar-section-label">Menu utama</li>
 			<li class="nav-item active">
-				<a class="nav-link" href="<?= site_url('Dashboard') ?>" aria-current="page">
+				<a class="nav-link" href="<?= base_url('Dashboard') ?>" aria-current="page">
 					<i class="fas fa-fw fa-home" aria-hidden="true"></i>
 					<span>Dashboard</span>
 				</a>
 			</li>
 			<li class="nav-item">
-				<a class="nav-link" href="charts.html">
+				<a class="nav-link" href="<?= base_url('Dashboard/produk') ?>">
 					<i class="fas fa-fw fa-box-open" aria-hidden="true"></i>
 					<span>Produk</span>
 				</a>
 			</li>
 			<li class="nav-item">
-				<a class="nav-link" href="tables.html">
+				<a class="nav-link" href="<?= base_url('Dashboard/transaksi') ?>">
 					<i class="fas fa-fw fa-receipt" aria-hidden="true"></i>
 					<span>Transaksi</span>
 				</a>
 			</li>
 			<li class="nav-item">
-				<a class="nav-link" href="tables.html">
+				<a class="nav-link" href="<?= base_url('Dashboard/laporan') ?>">
 					<i class="fas fa-fw fa-chart-bar" aria-hidden="true"></i>
 					<span>Laporan</span>
 				</a>
 			</li>
-			<li class="sidebar-divider-item" aria-hidden="true"><hr class="sidebar-divider my-0"></li>
+			<li class="sidebar-divider-item" aria-hidden="true">
+				<hr class="sidebar-divider my-0">
+			</li>
 			<li class="nav-item">
-				<a class="nav-link sidebar-logout" href="#logoutModal" data-toggle="modal" data-target="#logoutModal">
+				<a class="nav-link" href="<?= base_url('Dashboard/logout') ?>">
 					<i class="fas fa-fw fa-sign-out-alt" aria-hidden="true"></i>
 					<span>Keluar</span>
 				</a>
 			</li>
-			<li class="sidebar-divider-item d-none d-md-block" aria-hidden="true"><hr class="sidebar-divider"></li>
+			<li class="sidebar-divider-item d-none d-md-block" aria-hidden="true">
+				<hr class="sidebar-divider">
+			</li>
 
 			<!-- Sidebar Toggler (Sidebar) -->
 			<li class="sidebar-control text-center d-none d-md-block">
@@ -103,23 +109,3 @@
 <a class="scroll-to-top rounded" href="#page-top">
 	<i class="fas fa-angle-up"></i>
 </a>
-
-<!-- Logout Modal-->
-<div class="modal fade" id="logoutModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel"
-	aria-hidden="true">
-	<div class="modal-dialog" role="document">
-		<div class="modal-content">
-			<div class="modal-header">
-				<h5 class="modal-title" id="exampleModalLabel">Ready to Leave?</h5>
-				<button class="close" type="button" data-dismiss="modal" aria-label="Close">
-					<span aria-hidden="true">×</span>
-				</button>
-			</div>
-			<div class="modal-body">Select "Logout" below if you are ready to end your current session.</div>
-			<div class="modal-footer">
-				<button class="btn btn-secondary" type="button" data-dismiss="modal">Cancel</button>
-				<a class="btn btn-primary" href="<?= site_url('Login') ?>">Keluar</a>
-			</div>
-		</div>
-	</div>
-</div>
