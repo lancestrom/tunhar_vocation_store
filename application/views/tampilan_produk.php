@@ -25,6 +25,72 @@
 		</button>
 	</section>
 
+	<div class="card product-table-card">
+		<div class="product-table-controls">
+			<label for="productPageSize">Tampilkan</label>
+			<select id="productPageSize" class="form-control form-control-sm">
+				<option value="10" selected>10</option>
+				<option value="50">50</option>
+				<option value="all">Semua</option>
+			</select>
+			<span>data</span>
+		</div>
+		<div class="table-responsive">
+			<table class="table table-bordered product-table" id="dataTable" width="100%" cellspacing="0">
+				<thead>
+					<tr>
+						<th scope="col" class="text-center">#</th>
+						<th scope="col">ID Produk</th>
+						<th scope="col">Kode Barang</th>
+						<th scope="col">Nama Barang</th>
+						<th scope="col">Harga</th>
+						<th scope="col" class="text-center">Aksi</th>
+					</tr>
+				</thead>
+				<tbody>
+					<?php if (!empty($produk)) { ?>
+						<?php
+						$no = 1;
+						foreach ($produk as $row) {
+						?>
+							<tr data-product-row>
+								<td class="product-row-number text-center"><?= $no++ ?></td>
+								<td><span class="product-id"><?= $row['id_produk'] ?></span></td>
+								<td><span class="product-code"><?= $row['kode_barang'] ?></span></td>
+								<td class="product-name"><?= $row['nama_barang'] ?></td>
+								<td class="product-price">Rp <?= number_format($row['harga'], 0, ',', '.') ?></td>
+								<td class="text-center">
+									<a
+										href="<?= base_url('Dashboard/hapus_produk/' . $row['id_produk']) ?>"
+										class="btn product-delete-button"
+										title="Hapus produk"
+										aria-label="Hapus produk"
+										onclick="return confirm('Apakah Anda yakin ingin menghapus produk ini?')">
+										<i class="fas fa-trash" aria-hidden="true"></i>
+									</a>
+								</td>
+							</tr>
+						<?php } ?>
+					<?php } else { ?>
+						<tr>
+							<td colspan="6" class="product-empty-state">
+								<span class="product-empty-icon"><i class="fas fa-box-open" aria-hidden="true"></i></span>
+								<strong>Belum ada produk</strong>
+								<span>Produk yang ditambahkan akan tampil di sini.</span>
+							</td>
+						</tr>
+					<?php } ?>
+				</tbody>
+			</table>
+		</div>
+		<div class="product-table-footer">
+			<p id="productTableInfo" class="product-table-info" aria-live="polite"></p>
+			<nav aria-label="Navigasi halaman produk">
+				<ul id="productTablePagination" class="pagination pagination-sm mb-0"></ul>
+			</nav>
+		</div>
+	</div>
+
 	<div class="modal fade" id="exampleModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
 		<div class="modal-dialog modal-dialog-centered">
 			<div class="modal-content product-modal">
@@ -38,19 +104,18 @@
 					</button>
 				</div>
 				<div class="modal-body product-modal-body">
-					<form>
+					<form action="<?= base_url('Dashboard/simpan_produk') ?>" method="POST">
 						<div class="form-group">
-							<label for="exampleInputEmail1">Email address</label>
-							<input type="email" class="form-control" id="exampleInputEmail1" aria-describedby="emailHelp">
-							<small id="emailHelp" class="form-text text-muted">We'll never share your email with anyone else.</small>
+							<label>Masukan Kode Produk</label>
+							<input type="text" class="form-control" name="kode_barang">
 						</div>
 						<div class="form-group">
-							<label for="exampleInputPassword1">Password</label>
-							<input type="password" class="form-control" id="exampleInputPassword1">
+							<label>Masukan Nama Produk</label>
+							<input type="text" class="form-control" name="nama_barang">
 						</div>
-						<div class="form-group form-check">
-							<input type="checkbox" class="form-check-input" id="exampleCheck1">
-							<label class="form-check-label" for="exampleCheck1">Check me out</label>
+						<div class="form-group">
+							<label>Masukan Harga Produk</label>
+							<input type="number" class="form-control" name="harga">
 						</div>
 						<div class="modal-footer product-modal-footer">
 							<button type="button" class="btn btn-light" data-dismiss="modal">Close</button>
@@ -63,3 +128,100 @@
 		</div>
 	</div>
 </main>
+
+<script>
+	(function () {
+		var table = document.getElementById('dataTable');
+		var pageSizeSelect = document.getElementById('productPageSize');
+		var info = document.getElementById('productTableInfo');
+		var pagination = document.getElementById('productTablePagination');
+
+		if (!table || !pageSizeSelect || !info || !pagination) {
+			return;
+		}
+
+		var rows = Array.prototype.slice.call(table.querySelectorAll('tbody tr[data-product-row]'));
+		var currentPage = 1;
+		var pageSize = 10;
+
+		function createPageButton(label, page, options) {
+			var item = document.createElement('li');
+			var button = document.createElement('button');
+			var settings = options || {};
+
+			item.className = 'page-item' + (settings.active ? ' active' : '') + (settings.disabled ? ' disabled' : '');
+			button.type = 'button';
+			button.className = 'page-link';
+			button.textContent = label;
+			button.disabled = Boolean(settings.disabled);
+
+			if (settings.active) {
+				button.setAttribute('aria-current', 'page');
+			}
+
+			button.addEventListener('click', function () {
+				currentPage = page;
+				render();
+			});
+			item.appendChild(button);
+			pagination.appendChild(item);
+		}
+
+		function render() {
+			var totalRows = rows.length;
+			var totalPages = pageSize === Infinity ? 1 : Math.max(1, Math.ceil(totalRows / pageSize));
+			var startIndex = pageSize === Infinity ? 0 : (currentPage - 1) * pageSize;
+			var endIndex = pageSize === Infinity ? totalRows : Math.min(startIndex + pageSize, totalRows);
+
+			currentPage = Math.min(currentPage, totalPages);
+			startIndex = pageSize === Infinity ? 0 : (currentPage - 1) * pageSize;
+			endIndex = pageSize === Infinity ? totalRows : Math.min(startIndex + pageSize, totalRows);
+
+			rows.forEach(function (row, index) {
+				row.hidden = index < startIndex || index >= endIndex;
+				if (!row.hidden) {
+					row.querySelector('.product-row-number').textContent = String(index + 1);
+				}
+			});
+
+			info.textContent = totalRows === 0
+				? 'Menampilkan 0 dari 0 produk'
+				: 'Menampilkan ' + (startIndex + 1) + '–' + endIndex + ' dari ' + totalRows + ' produk';
+			pagination.textContent = '';
+
+			if (totalPages <= 1) {
+				return;
+			}
+
+			createPageButton('Sebelumnya', Math.max(1, currentPage - 1), { disabled: currentPage === 1 });
+			var visiblePages = [1, currentPage - 1, currentPage, currentPage + 1, totalPages]
+				.filter(function (page, index, pages) {
+					return page >= 1 && page <= totalPages && pages.indexOf(page) === index;
+				})
+				.sort(function (first, second) {
+					return first - second;
+				});
+			var previousPage = 0;
+
+			visiblePages.forEach(function (page) {
+				if (page - previousPage > 1) {
+					var ellipsis = document.createElement('li');
+					ellipsis.className = 'page-item disabled';
+					ellipsis.innerHTML = '<span class="page-link" aria-hidden="true">&hellip;</span>';
+					pagination.appendChild(ellipsis);
+				}
+				createPageButton(String(page), page, { active: page === currentPage });
+				previousPage = page;
+			});
+			createPageButton('Berikutnya', Math.min(totalPages, currentPage + 1), { disabled: currentPage === totalPages });
+		}
+
+		pageSizeSelect.addEventListener('change', function () {
+			pageSize = pageSizeSelect.value === 'all' ? Infinity : Number(pageSizeSelect.value);
+			currentPage = 1;
+			render();
+		});
+
+		render();
+	}());
+</script>

@@ -23,7 +23,7 @@
 						</div>
 						<div>
 							<p class="home-stat-label">Produk</p>
-							<p class="home-stat-value">0 <span>Produk</span></p>
+							<p class="home-stat-value"><?= $produk['jumlah'] ?> <span>Produk</span></p>
 						</div>
 					</div>
 				</article>
