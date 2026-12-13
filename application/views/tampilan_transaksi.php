@@ -24,6 +24,77 @@
 			<i class="fas fa-plus mr-2" aria-hidden="true"></i>Tambah Transaksi
 		</button>
 	</section>
+	<div class="card transaction-table-card">
+		<div class="transaction-table-controls">
+			<label for="transactionPageSize">Tampilkan</label>
+			<select id="transactionPageSize" class="form-control form-control-sm">
+				<option value="10" selected>10</option>
+				<option value="50">50</option>
+				<option value="all">Semua</option>
+			</select>
+			<span>transaksi</span>
+		</div>
+		<div class="table-responsive">
+			<table class="table table-bordered transaction-table" id="transactionTable" width="100%" cellspacing="0">
+				<caption class="sr-only">Daftar transaksi</caption>
+				<thead>
+					<tr>
+						<th scope="col" class="text-center">#</th>
+						<th scope="col">ID Pelanggan</th>
+						<th scope="col">Total Harga</th>
+						<th scope="col">Waktu Transaksi</th>
+						<th scope="col" class="text-center">Aksi</th>
+					</tr>
+				</thead>
+				<tbody>
+					<?php if (!empty($transaksi)) { ?>
+						<?php
+						$no = 1;
+						foreach ($transaksi as $row) {
+						?>
+							<tr data-transaction-row>
+								<td class="transaction-row-number text-center"><?= $no++ ?></td>
+								<td><span class="transaction-id"><?= html_escape($row['id_pelanggan']) ?></span></td>
+								<td class="transaction-price">Rp <?= number_format($row['total_harga'], 0, ',', '.') ?></td>
+								<td class="transaction-timestamp"><?= html_escape($row['timestamp']) ?></td>
+								<td class="text-center">
+									<a
+										href="<?= base_url('Dashboard/kwitansi/' . rawurlencode($row['id_pelanggan'])) ?>"
+										class="btn btn-primary transaction-receipt-button"
+										title="Lihat dan cetak kwitansi"
+										aria-label="Lihat dan cetak kwitansi">
+										<i class="fas fa-receipt" aria-hidden="true"></i>
+									</a>
+									<a
+										href="<?= base_url('Dashboard/hapus_transaksi/' . $row['id_pelanggan']) ?>"
+										class="btn btn-danger transaction-delete-button"
+										title="Hapus transaksi"
+										aria-label="Hapus transaksi"
+										onclick="return confirm('Apakah Anda yakin ingin menghapus transaksi ini?')">
+										<i class="fas fa-trash" aria-hidden="true"></i>
+									</a>
+								</td>
+							</tr>
+						<?php } ?>
+					<?php } else { ?>
+						<tr>
+							<td colspan="5" class="transaction-empty-state">
+								<span class="transaction-empty-icon"><i class="fas fa-receipt" aria-hidden="true"></i></span>
+								<strong>Belum ada transaksi</strong>
+								<span>Transaksi yang tercatat akan tampil di sini.</span>
+							</td>
+						</tr>
+					<?php } ?>
+				</tbody>
+			</table>
+		</div>
+		<div class="transaction-table-footer">
+			<p id="transactionTableInfo" class="transaction-table-info" aria-live="polite"></p>
+			<nav aria-label="Navigasi halaman transaksi">
+				<ul id="transactionTablePagination" class="pagination pagination-sm mb-0"></ul>
+			</nav>
+		</div>
+	</div>
 
 	<div class="modal fade" id="exampleModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
 		<div class="modal-dialog modal-lg modal-dialog-centered">
@@ -221,5 +292,106 @@
 				event.preventDefault();
 			}
 		});
+	})();
+</script>
+
+<script>
+	(function() {
+		var table = document.getElementById('transactionTable');
+		var pageSizeSelect = document.getElementById('transactionPageSize');
+		var info = document.getElementById('transactionTableInfo');
+		var pagination = document.getElementById('transactionTablePagination');
+
+		if (!table || !pageSizeSelect || !info || !pagination) {
+			return;
+		}
+
+		var rows = Array.prototype.slice.call(table.querySelectorAll('tbody tr[data-transaction-row]'));
+		var currentPage = 1;
+		var pageSize = 10;
+
+		function createPageButton(label, page, options) {
+			var item = document.createElement('li');
+			var button = document.createElement('button');
+			var settings = options || {};
+
+			item.className = 'page-item' + (settings.active ? ' active' : '') + (settings.disabled ? ' disabled' : '');
+			button.type = 'button';
+			button.className = 'page-link';
+			button.textContent = label;
+			button.disabled = Boolean(settings.disabled);
+
+			if (settings.active) {
+				button.setAttribute('aria-current', 'page');
+			}
+
+			button.addEventListener('click', function() {
+				currentPage = page;
+				render();
+			});
+			item.appendChild(button);
+			pagination.appendChild(item);
+		}
+
+		function render() {
+			var totalRows = rows.length;
+			var totalPages = pageSize === Infinity ? 1 : Math.max(1, Math.ceil(totalRows / pageSize));
+			currentPage = Math.min(currentPage, totalPages);
+
+			var startIndex = pageSize === Infinity ? 0 : (currentPage - 1) * pageSize;
+			var endIndex = pageSize === Infinity ? totalRows : Math.min(startIndex + pageSize, totalRows);
+
+			rows.forEach(function(row, index) {
+				row.hidden = index < startIndex || index >= endIndex;
+				if (!row.hidden) {
+					row.querySelector('.transaction-row-number').textContent = String(index + 1);
+				}
+			});
+
+			info.textContent = totalRows === 0 ?
+				'Menampilkan 0 dari 0 transaksi' :
+				'Menampilkan ' + (startIndex + 1) + '–' + endIndex + ' dari ' + totalRows + ' transaksi';
+			pagination.textContent = '';
+
+			if (totalPages <= 1) {
+				return;
+			}
+
+			createPageButton('Sebelumnya', Math.max(1, currentPage - 1), {
+				disabled: currentPage === 1
+			});
+			var visiblePages = [1, currentPage - 1, currentPage, currentPage + 1, totalPages]
+				.filter(function(page, index, pages) {
+					return page >= 1 && page <= totalPages && pages.indexOf(page) === index;
+				})
+				.sort(function(first, second) {
+					return first - second;
+				});
+			var previousPage = 0;
+
+			visiblePages.forEach(function(page) {
+				if (page - previousPage > 1) {
+					var ellipsis = document.createElement('li');
+					ellipsis.className = 'page-item disabled';
+					ellipsis.innerHTML = '<span class="page-link" aria-hidden="true">&hellip;</span>';
+					pagination.appendChild(ellipsis);
+				}
+				createPageButton(String(page), page, {
+					active: page === currentPage
+				});
+				previousPage = page;
+			});
+			createPageButton('Berikutnya', Math.min(totalPages, currentPage + 1), {
+				disabled: currentPage === totalPages
+			});
+		}
+
+		pageSizeSelect.addEventListener('change', function() {
+			pageSize = pageSizeSelect.value === 'all' ? Infinity : Number(pageSizeSelect.value);
+			currentPage = 1;
+			render();
+		});
+
+		render();
 	})();
 </script>

@@ -38,12 +38,12 @@
 					<span>Transaksi</span>
 				</a>
 			</li>
-			<li class="nav-item">
+			<!-- <li class="nav-item">
 				<a class="nav-link" href="<?= base_url('Dashboard/laporan') ?>">
 					<i class="fas fa-fw fa-chart-bar" aria-hidden="true"></i>
 					<span>Laporan</span>
 				</a>
-			</li>
+			</li> -->
 			<li class="sidebar-divider-item" aria-hidden="true">
 				<hr class="sidebar-divider my-0">
 			</li>

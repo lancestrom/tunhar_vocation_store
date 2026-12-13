@@ -54,7 +54,35 @@ class Dashboard extends CI_Controller
 	{
 		$this->Model_keamanan->getKeamanan();
 		$isi['produk'] = $this->Model_produk->dataProduk();
+		$isi['transaksi'] = $this->Model_produk->dataTransaksi();
 		$isi['content'] = 'tampilan_transaksi';
+
+		$this->load->view('templates/header');
+		$this->load->view('tampilan_dashboard', $isi);
+		$this->load->view('templates/footer');
+	}
+
+	public function hapus_transaksi($id)
+	{
+		$this->db->where('id_pelanggan', $id);
+		$this->db->delete('transaksi');
+		redirect('Dashboard/transaksi');
+	}
+
+	public function kwitansi($id_pelanggan)
+	{
+		$this->Model_keamanan->getKeamanan();
+		if (!preg_match('/^[0-9]{6}$/', $id_pelanggan)) {
+			show_404();
+		}
+
+		$isi['items'] = $this->Model_produk->detailTransaksi($id_pelanggan);
+		if (empty($isi['items'])) {
+			show_404();
+		}
+
+		$isi['id_pelanggan'] = $id_pelanggan;
+		$isi['content'] = 'tampilan_kwitansi';
 
 		$this->load->view('templates/header');
 		$this->load->view('tampilan_dashboard', $isi);
@@ -145,15 +173,15 @@ class Dashboard extends CI_Controller
 		redirect('Dashboard/transaksi');
 	}
 
-	public function laporan()
-	{
-		$this->Model_keamanan->getKeamanan();
-		$isi['content'] = 'tampilan_laporan';
+	// public function laporan()
+	// {
+	// 	$this->Model_keamanan->getKeamanan();
+	// 	$isi['content'] = 'tampilan_laporan';
 
-		$this->load->view('templates/header');
-		$this->load->view('tampilan_dashboard', $isi);
-		$this->load->view('templates/footer');
-	}
+	// 	$this->load->view('templates/header');
+	// 	$this->load->view('tampilan_dashboard', $isi);
+	// 	$this->load->view('templates/footer');
+	// }
 
 	public function logout()
 	{

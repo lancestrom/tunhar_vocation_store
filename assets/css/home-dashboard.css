@@ -605,12 +605,15 @@
 
 @media (max-width: 575.98px) {
 	.product-table-controls,
-	.product-table-footer {
+	.product-table-footer,
+	.transaction-table-controls,
+	.transaction-table-footer {
 		align-items: flex-start;
 		flex-direction: column;
 	}
 
-	.product-table-footer nav {
+	.product-table-footer nav,
+	.transaction-table-footer nav {
 		max-width: 100%;
 	}
 }
@@ -806,6 +809,207 @@
 	margin: 0;
 	color: var(--transaction-muted);
 	font-size: .85rem;
+}
+
+.transaction-table-card {
+	overflow: hidden;
+	border: 0;
+	border-radius: .85rem;
+	box-shadow: 0 .4rem 1.5rem rgba(58, 59, 69, .08);
+}
+
+.transaction-table-controls,
+.transaction-table-footer {
+	display: flex;
+	align-items: center;
+	gap: 1rem;
+	padding: 1rem 1.15rem;
+}
+
+.transaction-table-controls {
+	justify-content: flex-start;
+	gap: .5rem;
+	color: var(--transaction-muted);
+	font-size: .85rem;
+}
+
+.transaction-table-controls label,
+.transaction-table-info {
+	margin: 0;
+}
+
+.transaction-table-controls select {
+	width: 3.25rem;
+	min-width: 0;
+	height: calc(1.5em + .5rem);
+	padding: .25rem 1.1rem .25rem .35rem;
+	font-size: .75rem;
+	line-height: 1;
+}
+
+.transaction-table-info {
+	color: var(--transaction-muted);
+	font-size: .85rem;
+}
+
+.transaction-table-footer {
+	justify-content: space-between;
+	border-top: 1px solid #e8edf3;
+}
+
+.transaction-table-footer .pagination {
+	flex-wrap: wrap;
+}
+
+.transaction-table-footer .page-link {
+	color: var(--transaction-navy);
+}
+
+.transaction-table-footer .page-item.active .page-link {
+	border-color: var(--transaction-navy);
+	background: var(--transaction-navy);
+	color: #fff;
+}
+
+.transaction-table-footer .page-link:focus {
+	box-shadow: 0 0 0 .2rem rgba(30, 58, 95, .18);
+}
+
+.transaction-table {
+	min-width: 650px;
+	margin: 0;
+	color: var(--transaction-navy);
+}
+
+.transaction-table thead {
+	background: #f6f8fb;
+}
+
+.transaction-table thead th {
+	padding: 1rem 1.15rem;
+	border-top: 0;
+	border-bottom: 1px solid #e8edf3;
+	color: var(--transaction-muted);
+	font-size: .7rem;
+	font-weight: 800;
+	letter-spacing: .1em;
+	text-transform: uppercase;
+	white-space: nowrap;
+}
+
+.transaction-table.table-bordered th,
+.transaction-table.table-bordered td {
+	border-color: #e8edf3;
+}
+
+.transaction-table tbody td {
+	padding: .95rem 1.15rem;
+	border-top: 1px solid #edf0f4;
+	font-size: .88rem;
+	vertical-align: middle;
+}
+
+.transaction-table tbody tr:first-child td {
+	border-top: 0;
+}
+
+.transaction-table tbody tr {
+	transition: background-color .18s ease;
+}
+
+.transaction-table tbody tr:hover {
+	background: #fafbfc;
+}
+
+.transaction-row-number {
+	color: #9aa4b2;
+	font-size: .8rem !important;
+	font-weight: 700;
+}
+
+.transaction-id {
+	display: inline-block;
+	padding: .35rem .55rem;
+	border-radius: .4rem;
+	background: #f1f4f8;
+	color: #566579;
+	font-size: .78rem;
+	font-weight: 700;
+}
+
+.transaction-price {
+	color: var(--transaction-navy);
+	font-weight: 800;
+	white-space: nowrap;
+}
+
+.transaction-timestamp {
+	color: var(--transaction-muted);
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+
+.transaction-delete-button {
+	width: 2.25rem;
+	height: 2.25rem;
+	padding: .45rem;
+	border: 0;
+	border-radius: .6rem;
+	background: #e74a3b;
+	color: #fff;
+	transition: background-color .18s ease, color .18s ease, transform .18s ease;
+}
+
+.transaction-delete-button:hover {
+	background: #d94336;
+	color: #fff;
+	transform: translateY(-1px);
+}
+
+.transaction-receipt-button {
+	width: 2.25rem;
+	height: 2.25rem;
+	margin-right: .25rem;
+	padding: .45rem;
+	border: 0;
+	border-radius: .6rem;
+	background: var(--transaction-navy);
+	color: #fff;
+}
+
+.transaction-receipt-button:hover {
+	background: #172f4d;
+	color: #fff;
+}
+
+.transaction-delete-button:focus-visible {
+	outline: 3px solid var(--transaction-yellow);
+	outline-offset: 2px;
+}
+
+.transaction-empty-state {
+	padding: 3rem 1rem !important;
+	color: var(--transaction-muted);
+	text-align: center;
+}
+
+.transaction-empty-state > * {
+	display: block;
+}
+
+.transaction-empty-state strong {
+	margin: .75rem 0 .25rem;
+	color: var(--transaction-navy);
+	font-size: .95rem;
+}
+
+.transaction-empty-state span:last-child {
+	font-size: .85rem;
+}
+
+.transaction-empty-icon {
+	color: #c3ccd7;
+	font-size: 1.8rem;
 }
 
 .transaction-add-button {
@@ -1010,6 +1214,8 @@
 	.product-add-button,
 	.product-table tbody tr,
 	.product-delete-button,
+	.transaction-table tbody tr,
+	.transaction-delete-button,
 	.transaction-add-button {
 		transition: none;
 	}
