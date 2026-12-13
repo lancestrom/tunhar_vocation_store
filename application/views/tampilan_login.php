@@ -328,7 +328,7 @@
 				</form>
 
 				<hr class="login-divider">
-				<p class="login-note">Gunakan akun Anda untuk mengakses sistem kasir.</p>
+				<p class="login-note btt-danger text-center">Gunakan akun Anda untuk mengakses sistem kasir.</p>
 			</div>
 		</section>
 	</main>
