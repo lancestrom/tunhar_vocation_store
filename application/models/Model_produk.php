@@ -28,6 +28,13 @@ ORDER BY transaksi.timestamp ASC;";
 		return $query->result_array();
 	}
 
+	public function jumlahTransaksi()
+	{
+		$sql = "SELECT COUNT(*) as jumlah FROM `transaksi`;";
+		$query = $this->db->query($sql);
+		return $query->row_array();
+	}
+
 	public function detailTransaksi($id_pelanggan)
 	{
 		return $this->db

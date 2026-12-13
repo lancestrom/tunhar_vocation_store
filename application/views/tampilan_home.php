@@ -36,7 +36,7 @@
 						</div>
 						<div>
 							<p class="home-stat-label">Transaksi</p>
-							<p class="home-stat-value">Rp 0.00</p>
+							<p class="home-stat-value">Rp <?= number_format($transaksi['jumlah'], 0, ',', '.') ?></p>
 						</div>
 					</div>
 				</article>

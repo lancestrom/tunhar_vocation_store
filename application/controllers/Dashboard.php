@@ -7,6 +7,7 @@ class Dashboard extends CI_Controller
 	{
 		$this->Model_keamanan->getKeamanan();
 		$isi['produk'] = $this->Model_produk->jumlahProduk();
+		$isi['transaksi'] = $this->Model_produk->jumlahTransaksi();
 		$isi['content'] = 'tampilan_home';
 
 		$this->load->view('templates/header');
