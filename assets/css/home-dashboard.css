@@ -567,6 +567,29 @@
 	transition: background-color .18s ease, color .18s ease, transform .18s ease;
 }
 
+.product-edit-button {
+	width: 2.25rem;
+	height: 2.25rem;
+	margin-right: .25rem;
+	padding: .45rem;
+	border: 0;
+	border-radius: .6rem;
+	background: #007bff;
+	color: #fff;
+	transition: background-color .18s ease, color .18s ease, transform .18s ease;
+}
+
+.product-edit-button:hover {
+	background: #0069d9;
+	color: #fff;
+	transform: translateY(-1px);
+}
+
+.product-edit-button:focus-visible {
+	outline: 3px solid var(--product-yellow);
+	outline-offset: 2px;
+}
+
 .product-delete-button:hover {
 	background: #d94336;
 	color: #fff;

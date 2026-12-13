@@ -127,8 +127,9 @@
 									<option
 										value="<?= html_escape($row['kode_barang']) ?>"
 										data-nama="<?= html_escape($row['nama_barang']) ?>"
-										data-harga="<?= html_escape($row['harga']) ?>">
-										<?= html_escape($row['kode_barang']) ?> | <?= html_escape($row['nama_barang']) ?> | Rp <?= number_format($row['harga'], 0, ',', '.') ?>
+										data-harga="<?= html_escape($row['harga']) ?>"
+										data-stok="<?= html_escape($row['kuantitas']) ?>">
+										<?= html_escape($row['kode_barang']) ?> | <?= html_escape($row['nama_barang']) ?> | Rp <?= number_format($row['harga'], 0, ',', '.') ?> | Kuantitas: <?= html_escape($row['kuantitas']) ?>
 									</option>
 								<?php } ?>
 							</select>
@@ -143,23 +144,28 @@
 									<i class="fas fa-cart-plus mr-1" aria-hidden="true"></i>Tambah Pesanan
 								</button>
 							</div>
-							<table class="table table-bordered">
+							<table class="table table-bordered table-sm mb-0 transaction-cart-table">
 								<thead>
 									<tr>
-										<th>ID Transaksi</th>
-										<th>Kode Barang | Nama Barang | Harga</th>
-										<th>Aksi</th>
+										<th scope="col" class="text-nowrap">ID Transaksi</th>
+										<th scope="col" class="text-nowrap">Kode Barang</th>
+										<th scope="col">Nama Barang</th>
+										<th scope="col" class="text-nowrap">Harga</th>
+										<th scope="col" class="text-nowrap">Kuantitas</th>
+										<th scope="col" class="text-center">Aksi</th>
 									</tr>
 								</thead>
 								<tbody id="isiKeranjang">
 									<tr id="keranjangKosong">
-										<td colspan="3" class="text-center text-muted">Keranjang masih kosong.</td>
+										<td colspan="6" class="text-center text-muted">Keranjang masih kosong.</td>
 									</tr>
 								</tbody>
 								<tfoot>
 									<tr>
-										<th colspan="2" class="text-right">Total</th>
+										<th colspan="3" class="text-right">Total</th>
 										<th id="totalKeranjang">Rp 0</th>
+										<th></th>
+										<th></th>
 									</tr>
 								</tfoot>
 							</table>
@@ -202,19 +208,73 @@
 			cart.forEach(function(item, index) {
 				var row = document.createElement('tr');
 				var idCell = document.createElement('td');
-				var productCell = document.createElement('td');
+				var codeCell = document.createElement('td');
+				var nameCell = document.createElement('td');
+				var priceCell = document.createElement('td');
+				var quantityCell = document.createElement('td');
 				var actionCell = document.createElement('td');
 				var removeButton = document.createElement('button');
 				var idInput = document.createElement('input');
 				var codeInput = document.createElement('input');
+				var quantityInput = document.createElement('input');
+				var quantityHiddenInput = document.createElement('input');
 
-				idInput.type = 'text';
-				idInput.className = 'form-control form-control-sm';
+				idCell.className = 'text-nowrap';
+				idCell.textContent = item.id;
+				idInput.type = 'hidden';
 				idInput.name = 'id_transaksi[]';
 				idInput.value = item.id;
-				idInput.readOnly = true;
 				idCell.appendChild(idInput);
-				productCell.textContent = item.code + ' | ' + item.name + ' | ' + formatPrice(item.price);
+				codeCell.className = 'text-nowrap';
+				codeCell.textContent = item.code;
+				nameCell.textContent = item.name;
+				priceCell.className = 'text-nowrap';
+				priceCell.textContent = formatPrice(item.price);
+				quantityCell.className = 'text-nowrap';
+				quantityInput.type = 'number';
+				quantityInput.className = 'form-control form-control-sm';
+				quantityInput.min = '1';
+				quantityInput.max = String(item.stock);
+				quantityInput.value = String(item.quantity);
+				quantityInput.style.width = '90px';
+				quantityInput.setAttribute('aria-label', 'Kuantitas ' + item.name);
+				quantityInput.addEventListener('input', function() {
+					var quantity = parseInt(quantityInput.value, 10);
+					if (!isFinite(quantity) || quantity < 1) {
+						item.quantity = 1;
+						quantityHiddenInput.value = '1';
+					} else {
+						if (quantity > item.stock) {
+							quantity = item.stock;
+							quantityInput.value = String(item.stock);
+						}
+						item.quantity = quantity;
+						quantityHiddenInput.value = String(quantity);
+					}
+					totalCell.textContent = formatPrice(cart.reduce(function(sum, cartItem) {
+						return sum + (Number(cartItem.price) * cartItem.quantity);
+					}, 0));
+				});
+				quantityInput.addEventListener('change', function() {
+					var quantity = parseInt(quantityInput.value, 10);
+					if (!isFinite(quantity) || quantity < 1) {
+						quantity = 1;
+					}
+					if (quantity > item.stock) {
+						quantity = item.stock;
+					}
+					quantityInput.value = String(quantity);
+					item.quantity = quantity;
+					quantityHiddenInput.value = String(quantity);
+					totalCell.textContent = formatPrice(cart.reduce(function(sum, cartItem) {
+						return sum + (Number(cartItem.price) * cartItem.quantity);
+					}, 0));
+				});
+				quantityHiddenInput.type = 'hidden';
+				quantityHiddenInput.name = 'kuantitas[]';
+				quantityHiddenInput.value = String(item.quantity);
+				quantityCell.appendChild(quantityInput);
+				quantityCell.appendChild(quantityHiddenInput);
 				removeButton.type = 'button';
 				removeButton.className = 'btn btn-sm btn-outline-danger';
 				removeButton.textContent = 'Hapus';
@@ -227,19 +287,22 @@
 				codeInput.type = 'hidden';
 				codeInput.name = 'kode_barang[]';
 				codeInput.value = item.code;
-				productCell.appendChild(codeInput);
+				codeCell.appendChild(codeInput);
 				actionCell.appendChild(removeButton);
 				row.appendChild(idCell);
-				row.appendChild(productCell);
+				row.appendChild(codeCell);
+				row.appendChild(nameCell);
+				row.appendChild(priceCell);
+				row.appendChild(quantityCell);
 				row.appendChild(actionCell);
 				cartBody.appendChild(row);
-				total += Number(item.price);
+				total += Number(item.price) * item.quantity;
 			});
 
 			if (cart.length === 0) {
 				var emptyRow = document.createElement('tr');
 				var emptyCell = document.createElement('td');
-				emptyCell.colSpan = 3;
+				emptyCell.colSpan = 6;
 				emptyCell.className = 'text-center text-muted';
 				emptyCell.textContent = 'Keranjang masih kosong.';
 				emptyRow.appendChild(emptyCell);
@@ -271,12 +334,27 @@
 
 				var code = selectedOption.value;
 				if (code) {
-					cart.push({
-						id: createTransactionId(),
-						code: code,
-						name: selectedOption.getAttribute('data-nama') || '',
-						price: selectedOption.getAttribute('data-harga') || 0
+					var existingItem = cart.find(function(cartItem) {
+						return cartItem.code === code;
 					});
+					var stock = parseInt(selectedOption.getAttribute('data-stok') || '0', 10);
+					if (stock < 1) {
+						continue;
+					}
+					if (existingItem) {
+						if (existingItem.quantity < stock) {
+							existingItem.quantity += 1;
+						}
+					} else {
+						cart.push({
+							id: createTransactionId(),
+							code: code,
+							name: selectedOption.getAttribute('data-nama') || '',
+							price: selectedOption.getAttribute('data-harga') || 0,
+							quantity: 1,
+							stock: stock
+						});
+					}
 					addedProduct = true;
 				}
 				selectedOption.selected = false;

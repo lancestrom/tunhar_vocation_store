@@ -160,16 +160,21 @@
 				<tr>
 					<th>Produk</th>
 					<th>Harga</th>
+					<th>Kuantitas</th>
+					<th>Subtotal</th>
 				</tr>
 			</thead>
 			<tbody>
 				<?php $total = 0; ?>
 				<?php foreach ($items as $item) { ?>
+					<?php $kuantitas = (int) ($item['kuantitas'] ?? 1); ?>
 					<tr>
 						<td><?= html_escape($item['nama_barang']) ?> <small>(<?= html_escape($item['kode_barang']) ?>)</small></td>
 						<td>Rp <?= number_format($item['harga'], 0, ',', '.') ?></td>
+						<td><?= $kuantitas ?></td>
+						<td>Rp <?= number_format($item['harga'] * $kuantitas, 0, ',', '.') ?></td>
 					</tr>
-					<?php $total += $item['harga']; ?>
+					<?php $total += $item['harga'] * $kuantitas; ?>
 				<?php } ?>
 			</tbody>
 		</table>

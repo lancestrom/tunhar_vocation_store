@@ -81,6 +81,17 @@ impor dengan:
 sudo mariadb tunhar_vocation_store < database.sql
 ```
 
+Sebelum memperbarui aplikasi yang sudah berjalan, tambahkan kolom kuantitas
+pada tabel transaksi menggunakan akun administrasi database:
+
+```bash
+sudo mariadb tunhar_vocation_store \
+  < database/migrations/20261213_add_transaksi_kuantitas.sql
+```
+
+Jalankan perubahan ini satu kali sebelum memasang kode aplikasi yang
+menggunakan kolom `transaksi.kuantitas`.
+
 ## 3. Pasang kode aplikasi
 
 Buat direktori aplikasi dan ambil versi kode yang sudah disetujui untuk rilis.
